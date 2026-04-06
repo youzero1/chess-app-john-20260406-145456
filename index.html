@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess App</title>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.0.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.0.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+        }
+        .chess-board {
+            background-color: #f0d9b5;
+            background-image: linear-gradient(45deg, #b58863 25%, transparent 25%), 
+                              linear-gradient(-45deg, #b58863 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #b58863 75%), 
+                              linear-gradient(-45deg, transparent 75%, #b58863 75%);
+            background-size: 60px 60px;
+            background-position: 0 0, 0 30px, 30px -30px, -30px 0px;
+        }
+        .wood-background {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%238B4513"/><path d="M0,0 L100,100 M100,0 L0,100" stroke="%23654321" stroke-width="0.5" opacity="0.3"/></svg>');
+            background-size: cover;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const ChessPiece = ({ type, color }) => {
+            const pieceSymbols = {
+                'king': { white: '♔', black: '♚' },
+                'queen': { white: '♕', black: '♛' },
+                'rook': { white: '♖', black: '♜' },
+                'bishop': { white: '♗', black: '♝' },
+                'knight': { white: '♘', black: '♞' },
+                'pawn': { white: '♙', black: '♟' }
+            };
+            
+            return (
+                <div className="text-5xl flex items-center justify-center w-full h-full">
+                    {pieceSymbols[type][color]}
+                </div>
+            );
+        };
+
+        const ChessSquare = ({ isLight, children }) => {
+            const bgColor = isLight ? 'bg-[#f0d9b5]' : 'bg-[#b58863]';
+            return (
+                <div className={`w-12 h-12 ${bgColor} flex items-center justify-center`}>
+                    {children}
+                </div>
+            );
+        };
+
+        const ChessBoard = () => {
+            // Initial chess board setup
+            const initialBoard = [
+                ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'],
+                ['pawn', 'pawn', 'pawn', 'pawn', 'pawn', 'pawn', 'pawn', 'pawn'],
+                [null, null, null, null, null, null, null, null],
+                [null, null, null, null, null, null, null, null],
+                [null, null, null, null, null, null, null, null],
+                [null, null, null, null, null, null, null, null],
+                ['pawn', 'pawn', 'pawn', 'pawn', 'pawn', 'pawn', 'pawn', 'pawn'],
+                ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook']
+            ];
+
+            return (
+                <div className="wood-background min-h-screen flex items-center justify-center p-4">
+                    <div className="relative">
+                        <div className="absolute top-0 right-0 z-10 flex flex-col space-y-2">
+                            <button className="bg-white bg-opacity-80 p-2 rounded-full shadow-md">
+                                <i className="fas fa-undo text-gray-700"></i>
+                            </button>
+                            <button className="bg-white bg-opacity-80 p-2 rounded-full shadow-md">
+                                <i className="fas fa-cog text-gray-700"></i>
+                            </button>
+                            <button className="bg-white bg-opacity-80 p-2 rounded-full shadow-md">
+                                <i className="fas fa-user text-gray-700"></i>
+                            </button>
+                        </div>
+                        <div className="absolute bottom-0 right-0 z-10">
+                            <button className="bg-white bg-opacity-80 p-2 rounded-full shadow-md">
+                                <i className="fas fa-map-marker-alt text-gray-700"></i>
+                            </button>
+                        </div>
+                        <div className="absolute top-0 left-0 z-10">
+                            <button className="bg-white bg-opacity-80 p-2 rounded-full shadow-md">
+                                <i className="fas fa-search text-gray-700"></i>
+                            </button>
+                        </div>
+                        
+                        <div className="chess-board border-4 border-[#654321] rounded shadow-lg">
+                            {initialBoard.map((row, rowIndex) => (
+                                <div key={rowIndex} className="flex">
+                                    {row.map((piece, colIndex) => (
+                                        <ChessSquare 
+                                            key={`${rowIndex}-${colIndex}`} 
+                                            isLight={(rowIndex + colIndex) % 2 === 0}
+                                        >
+                                            {piece && (
+                                                <ChessPiece 
+                                                    type={piece} 
+                                                    color={rowIndex < 2 ? 'black' : 'white'} 
+                                                />
+                                            )}
+                                        </ChessSquare>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <div className="App">
+                    <ChessBoard />
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
